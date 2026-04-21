@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Tonight</title>
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --secondary: #00ff88;
+            --background: #0a0f1c;
+            --card-bg: #111827;
+            --surface: #1a2332;
+            --text: #e5e7eb;
+            --text-muted: #9ca3af;
+            --accent: #ff4757;
+            --success: #2ed573;
+            --warning: #ffa502;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at top left, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(0, 255, 136, 0.05) 0%, transparent 50%),
+                linear-gradient(180deg, var(--background) 0%, #0d1220 100%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+        }
+        
+        .logo {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .tagline {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .tab-btn:hover {
+            background: var(--card-bg);
+            border-color: var(--primary);
+            color: var(--text);
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 255, 136, 0.2));
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background: linear-gradient(90deg, var(--surface) 0%, rgba(0, 212, 255, 0.1) 100%);
+        }
+        
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+        
+        th:not(:first-child) {
+            text-align: center;
+        }
+        
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        td:not(:first-child):not(:last-child) {
+            text-align: center;
+        }
+        
+        tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .position {
+            font-weight: 700;
+            width: 50px;
+        }
+        
+        .position.top-4 {
+            color: var(--secondary);
+        }
+        
+        .position.relegation {
+            color: var(--accent);
+        }
+        
+        .team-name {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .team-crest {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            object-fit: contain;
+        }
+        
+        .match-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .match-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .competition {
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .match-date {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .match-teams {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .team {
+            flex: 1;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .team:first-child {
+            text-align: left;
+        }
+        
+        .team:last-child {
+            text-align: right;
+        }
+        
+        .score {
+            background: var(--surface);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            white-space: nowrap;
+        }
+        
+        .score.live {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(0, 255, 136, 0); }
+        }
+        
+        .status {
+            display: block;
+            text-align: center;
+            margin-top: 0.75rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+        
+        .summary-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .ai-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: var(--background);
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 0 auto 2rem;
+        }
+        
+        .ai-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.4);
+        }
+        
+        .ai-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .ai-summary {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 8px;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--surface);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+            
+            table {
+                min-width: 600px;
+            }
+            
+            .match-teams {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .score {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Football Tonight</div>
+            <div class="tagline">Live Premier League Stats</div>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="standings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+                Standings
+            </button>
+            <button class="tab-btn" data-tab="matches">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                Recent Matches
+            </button>
+            <button class="tab-btn" data-tab="summary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/></svg>
+                AI Summary
+            </button>
+        </div>
+        
+        <div id="standings" class="content-section active">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Team</th>
+                            <th>P</th>
+                            <th>W</th>
+                            <th>D</th>
+                            <th>L</th>
+                            <th>GF</th>
+                            <th>GA</th>
+                            <th>GD</th>
+                            <th>Pts</th>
+                        </tr>
+                    </thead>
+                    <tbody id="standings-body">
+                        <tr>
+                            <td colspan="10" class="loading">
+                                <div class="spinner"></div>
+                                Loading standings...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="matches" class="content-section">
+            <div id="matches-body">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Loading matches...
+                </div>
+            </div>
+        </div>
+        
+        <div id="summary" class="content-section">
+            <div class="summary-section">
+                <button class="ai-btn" id="generate-summary" onclick="generateSummary()">
+                    Generate AI Analysis
+                </button>
+                <div id="summary-body">
+                    <p style="text-align: center; color: var(--text-muted);">
+                        Click the button above to generate an AI-powered analysis of the current Premier League standings.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Football Tonight &copy; 2026 | Data provided by football-data.org</p>
+        </footer>
+    </div>
+    
+    <script>
+        const tabs = document.querySelectorAll('.tab-btn');
+        const sections = document.querySelectorAll('.content-section');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+                
+                if (tab.dataset.tab === 'standings') loadStandings();
+                if (tab.dataset.tab === 'matches') loadMatches();
+            });
+        });
+        
+        async function loadStandings() {
+            const tbody = document.getElementById('standings-body');
+            tbody.innerHTML = '<tr><td colspan="10" class="loading"><div class="spinner"></div>Loading standings...</td></tr>';
+            
+            try {
+                const res = await fetch('/standings');
+                const data = await res.json();
+                
+                tbody.innerHTML = data.map(s => {
+                    let positionClass = 'position';
+                    if (s.position <= 4) positionClass += ' top-4';
+                    else if (s.position >= 18) positionClass += ' relegation';
+                    
+                    return `
+                        <tr>
+                            <td class="${positionClass}">${s.position}</td>
+                            <td class="team-name">${s.team}</td>
+                            <td>${s.played}</td>
+                            <td>${s.won}</td>
+                            <td>${s.draw}</td>
+                            <td>${s.lost}</td>
+                            <td>${s.goals_for}</td>
+                            <td>${s.goals_against}</td>
+                            <td>${s.goal_difference > 0 ? '+' + s.goal_difference : s.goal_difference}</td>
+                            <td style="font-weight: 700; color: var(--primary);">${s.points}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--accent);">Error loading standings</td></tr>';
+            }
+        }
+        
+        async function loadMatches() {
+            const container = document.getElementById('matches-body');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div>Loading matches...</div>';
+            
+            try {
+                const res = await fetch('/matches');
+                const data = await res.json();
+                
+                if (data.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No recent matches available</p>';
+                    return;
+                }
+                
+                container.innerHTML = data.map(m => {
+                    const date = m.utc_date ? new Date(m.utc_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'TBD';
+                    const score = m.home_score !== null ? `${m.home_score} - ${m.away_score}` : 'vs';
+                    const isLive = m.status === 'IN_PLAY' || m.status === 'LIVE';
+                    
+                    return `
+                        <div class="match-card">
+                            <div class="match-header">
+                                <span class="competition">${m.competition || 'Premier League'}</span>
+                                <span class="match-date">${date}</span>
+                            </div>
+                            <div class="match-teams">
+                                <span class="team">${m.home_team || 'TBD'}</span>
+                                <span class="score ${isLive ? 'live' : ''}">${score}</span>
+                                <span class="team">${m.away_team || 'TBD'}</span>
+                            </div>
+                            <span class="status">${m.status || 'Scheduled'}</span>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                container.innerHTML = '<p style="text-align: center; color: var(--accent);">Error loading matches</p>';
+            }
+        }
+        
+        async function generateSummary() {
+            const btn = document.getElementById('generate-summary');
+            const container = document.getElementById('summary-body');
+            
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+            container.innerHTML = '<div class="loading"><div class="spinner"></div>Generating AI analysis...</div>';
+            
+            try {
+                const res = await fetch('/summary');
+                const data = await res.json();
+                
+                container.innerHTML = `<div class="ai-summary">${data.summary}</div>`;
+            } catch (e) {
+                container.innerHTML = `<p style="text-align: center; color: var(--accent);">Error generating summary: ${e.message}</p>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Generate AI Analysis';
+            }
+        }
+        
+        loadStandings();
+    </script>
+</body>
+</html>
